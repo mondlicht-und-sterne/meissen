@@ -83,7 +83,11 @@ Wo fängt sie an, wo hört sie auf? Was gibt's da?
 ## Geschäfte hier
 - Name
 
-## Sehenswürdigkeiten
+## SehenswürdigkeitenFragen?
+Einfach ein Issue aufmachen mit:
+"Ich will [Ort / Straße / Geschäft / Verein / Künstler / Markt] hinzufügen, wie geht das?"
+Danke fürs Mitmachen!
+— mondstern
 - Name
 
 # für ein Geschäft
@@ -193,5 +197,11 @@ lng: 13.4785
 2-3 Sätze, was ist das?
 
 4. Die 31 OrtsteileWir nutzen die 31 Ortsteile, wie sie in Meißen im Alltag benutzt werden:
-Altstadt, Bohnitzsch, Cölln, Dobritz mit Buschbad, Fischergasse, Görnische Vorstadt, Hintermauer, Klostergasse, Klostergut, Klosterhäuser, Korbitz, Kynastsiedlung, Lercha, Nassau, Neudörfchen, Niederfähre, Niedermeisa, Niederspaar, Obermeisa, Oberspaar, Proschwitz, Questenberg, Rauenthal, Rottewitz, Siebeneichen, Triebischtal, Triebischvorstadt, Vorbrücke, Winkwitz, Zaschendorf, ZscheilaOffiziell spricht die Stadt von 12 Stadtbezirken und 22 Gemarkungen. Wir nehmen bewusst die 31, weil das die sind, die die Leute kennen.5. Regeln - bitte einhaltenKurz bleiben. Max. 2-3 Sätze pro Abschnitt.Keine Fotos. Nur Text. Das halten wir bewusst so.Keine Werbung. Kein "Bester Bäcker der Welt!!!", nur Fakten.Keine privaten Daten. Keine Handynummern, keine privaten Adressen, keine privaten E-Mails.Bei Künstlern + Vereinen: Nur öffentliche Infos. Kein Geburtsdatum, keine Adresse, wenn die Person das nicht selbst öffentlich macht.Freundlich bleiben. Wir schreiben über Meißen, nicht über Personen.6. Pull Request schickenDatei anlegenPull Request öffnen mit 1 Satz: Was hast du hinzugefügt?Fertig. Wir schauen drüber und nehmen es rein.Fragen?Einfach ein Issue aufmachen mit:
+Altstadt, Bohnitzsch, Cölln, Dobritz mit Buschbad, Fischergasse, Görnische Vorstadt, Hintermauer, Klostergasse, Klostergut, Klosterhäuser, Korbitz, Kynastsiedlung, Lercha, Nassau, Neudörfchen, Niederfähre, Niedermeisa, Niederspaar, Obermeisa, Oberspaar, Proschwitz, Questenberg, Rauenthal, Rottewitz, Siebeneichen, Triebischtal, Triebischvorstadt, Vorbrücke, Winkwitz, Zaschendorf, ZscheilaOffiziell spricht die Stadt von 12 Stadtbezirken und 22 Gemarkungen. Wir nehmen bewusst die 31, weil das die sind, die die Leute kennen.
+
+5. Regeln - bitte einhaltenKurz bleiben. Max. 2-3 Sätze pro Abschnitt.Keine Fotos. Nur Text. Das halten wir bewusst so.Keine Werbung. Kein "Bester Bäcker der Welt!!!", nur Fakten.Keine privaten Daten. Keine Handynummern, keine privaten Adressen, keine privaten E-Mails.Bei Künstlern + Vereinen: Nur öffentliche Infos. Kein Geburtsdatum, keine Adresse, wenn die Person das nicht selbst öffentlich macht.Freundlich bleiben. Wir schreiben über Meißen, nicht über Personen.
+
+6. Pull Request schickenDatei anlegenPull Request öffnen mit 1 Satz: Was hast du hinzugefügt?Fertig. Wir schauen drüber und nehmen es rein.
+
+Fragen?Einfach ein Issue aufmachen mit:
 "Ich will [Ort / Straße / Geschäft / Verein / Künstler / Markt] hinzufügen, wie geht das?"Danke fürs Mitmachen!— mondstern
