@@ -2,8 +2,8 @@
 name: mondstern
 kat: Künstler
 icon: 🎨
-lat: 51.156
-lng: 13.489
+lat: 51.161054
+lng: 13.482459
 ortsteil: Cölln
 desc: Maler aus Cölln
 ---
