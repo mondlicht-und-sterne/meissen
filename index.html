@@ -12,7 +12,9 @@ body{font-family:system-ui,Arial,sans-serif;background:#0a0a0a;color:#e8e8e8;pad
 .wrap{max-width:900px;margin:0 auto}
 h1{font-size:2.6rem;text-align:center;color:#d9a441;letter-spacing:3px}
 .sub{text-align:center;opacity:.5;margin:.4rem 0 1.2rem}
-#map{height:360px;border-radius:14px;border:1px solid #2a2a2a;margin-bottom:1rem;overflow:hidden}
+#map{height:360px;border-radius:14px;border:1px solid #2a2a2a;margin-bottom:1rem;overflow:hidden;background:#0a0a0a}
+.leaflet-container{background:#0a0a0a}
+.leaflet-tile-pane{filter:invert(90%) hue-rotate(180deg) brightness(0.9) contrast(0.9)}
 input{width:100%;padding:14px;border-radius:12px;border:1px solid #2a2a2a;background:#161616;color:#fff;font-size:1rem;margin-bottom:1rem}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.2rem;justify-content:center}
 .tabs button{padding:8px 13px;border-radius:20px;border:1px solid #333;background:#161616;color:#e8e8e8;cursor:pointer;font-size:.9rem}
@@ -106,7 +108,8 @@ let data=[
 {name:"Töpfermarkt",kat:"Markt",icon:"🏺",lat:51.1628,lng:13.4785,desc:"Jedes Jahr im Mai",text:"TÖPFERMARKT\n\nWann: Mai\nWo: Markt, Altstadt"},
 ];
 let map=L.map('map').setView([51.162,13.477],13);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap Mitwirkende © CARTO',maxZoom:19}).addTo(map);
+// FIX: OSM ohne API-Key, dunkel per CSS-Filter
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap Mitwirkende',maxZoom:19}).addTo(map);
 data.forEach((d,i)=>{if(!d.lat)return;let m=L.circleMarker([d.lat,d.lng],{radius:7,color:'#d9a441',fillColor:'#d9a441',fillOpacity:.9}).addTo(map);m.bindPopup(`<b>${d.name}</b><br>${d.desc}`);m.on('click',()=>openItem(i))});
 function setFilter(f){filter=f;document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));let m={'alle':'t-alle','Ortsteil':'t-ortsteile','Straße':'t-strassen','Geschäft':'t-geschaefte','Verein':'t-vereine','Künstler':'t-kuenstler','Sehenswürdigkeit':'t-sehens','Veranstaltung':'t-veranst','Markt':'t-maerkte'};document.getElementById(m[f]).classList.add('active');document.getElementById('detail').style.display='none';render()}
 function openItem(i){let d=document.getElementById('detail');d.style.display='block';d.innerHTML='<span class="back" onclick="document.getElementById(\'detail\').style.display=\'none\'">← Zurück</span>\n\n'+data[i].text;if(data[i].lat)map.setView([data[i].lat,data[i].lng],15);window.scrollTo({top:0,behavior:'smooth'})}
