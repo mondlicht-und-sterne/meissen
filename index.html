@@ -52,10 +52,9 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #2a2a2a;backgr
 <p style="text-align:center;opacity:.3;margin-top:2rem;font-size:.85rem">meissen • Karte © OpenStreetMap Mitwirkende • Mitmachen: CONTRIBUTING.md lesen</p>
 </div>
 <script>
-// HIER 1x DEINEN GITHUB-NAMEN + REPO-NAMEN EINTRAGEN
 const GH_USER = "mondlicht-und-sterne";
 const GH_REPO = "meissen";
-const FOLDERS = ["ortsteile","strassen","geschaefte","vereine","kuenstler","sehenswuerdigkeiten","veranstaltungen","maerkte"];
+const GH_BRANCH = "main";
 let filter='alle';
 let data=[];
 let map=L.map('map').setView([51.162,13.477],13);
@@ -75,22 +74,19 @@ function parseMd(text){
 }
 async function loadAll(){
   data=[];
-  for(let folder of FOLDERS){
-    try{
-      let res=await fetch(`https://api.github.com/repos/${GH_USER}/${GH_REPO}/contents/${folder}`);
-      if(!res.ok) continue;
-      let files=await res.json();
-      for(let f of files){
-        if(!f.name.endsWith(".md")) continue;
-        let r=await fetch(f.download_url);
-        let txt=await r.text();
-        let {meta, body}=parseMd(txt);
+  try{
+    let res = await fetch("liste.json");
+    let files = await res.json();
+    for(let path of files){
+      try{
+        let r = await fetch(`https://raw.githubusercontent.com/${GH_USER}/${GH_REPO}/${GH_BRANCH}/${path}`);
+        let txt = await r.text();
+        let {meta, body} = parseMd(txt);
         if(!meta.name) continue;
-        data.push({name:meta.name, kat:meta.kat||folder, icon:meta.icon||"📍", lat:parseFloat(meta.lat), lng:parseFloat(meta.lng), desc:meta.desc||"", text:body, folder});
-      }
-    }catch(e){console.log("Ordner fehlt:", folder)}
-  }
-  // Fallback: wenn noch keine Dateien da sind, zeige Beispiel
+        data.push({name:meta.name, kat:meta.kat||"Eintrag", icon:meta.icon||"📍", lat:parseFloat(meta.lat), lng:parseFloat(meta.lng), desc:meta.desc||"", text:body});
+      }catch(e){ console.log("Fehler bei", path); }
+    }
+  }catch(e){ console.log("liste.json fehlt"); }
   if(data.length===0){
     data=[{name:"Altstadt",kat:"Ortsteil",icon:"🏛️",lat:51.1625,lng:13.4775,desc:"Historischer Stadtkern - lege ortsteile/altstadt.md an",text:"ALTSTADT\n\nLege eine Datei ortsteile/altstadt.md an, dann erscheint sie hier."}];
   }
