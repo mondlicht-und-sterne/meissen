@@ -55,6 +55,17 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #2a2a2a;backgr
 const GH_USER = "mondlicht-und-sterne";
 const GH_REPO = "meissen";
 const GH_BRANCH = "main";
+// HIER NEUE EINTRÄGE EINTRAGEN - NUR DIESE LISTE, SONST NICHTS
+const FILES = [
+  "ortsteile/altstadt.md",
+  "strassen/markt.md",
+  "geschaefte/softeisdealer.md",
+  "vereine/kunstverein.md",
+  "kuenstler/mondstern.md",
+  "sehenswuerdigkeiten/albrechtsburg.md",
+  "veranstaltungen/weinfest.md",
+  "maerkte/wochenmarkt.md"
+];
 let filter='alle';
 let data=[];
 let map=L.map('map').setView([51.162,13.477],13);
@@ -74,21 +85,17 @@ function parseMd(text){
 }
 async function loadAll(){
   data=[];
-  try{
-    let res = await fetch("liste.json");
-    let files = await res.json();
-    for(let path of files){
-      try{
-        let r = await fetch(`https://raw.githubusercontent.com/${GH_USER}/${GH_REPO}/${GH_BRANCH}/${path}`);
-        let txt = await r.text();
-        let {meta, body} = parseMd(txt);
-        if(!meta.name) continue;
-        data.push({name:meta.name, kat:meta.kat||"Eintrag", icon:meta.icon||"📍", lat:parseFloat(meta.lat), lng:parseFloat(meta.lng), desc:meta.desc||"", text:body});
-      }catch(e){ console.log("Fehler bei", path); }
-    }
-  }catch(e){ console.log("liste.json fehlt"); }
+  for(let path of FILES){
+    try{
+      let r = await fetch(`https://raw.githubusercontent.com/${GH_USER}/${GH_REPO}/${GH_BRANCH}/${path}`);
+      let txt = await r.text();
+      let {meta, body} = parseMd(txt);
+      if(!meta.name) continue;
+      data.push({name:meta.name, kat:meta.kat||"Eintrag", icon:meta.icon||"📍", lat:parseFloat(meta.lat), lng:parseFloat(meta.lng), desc:meta.desc||"", text:body});
+    }catch(e){ console.log("Fehler bei", path); }
+  }
   if(data.length===0){
-    data=[{name:"Altstadt",kat:"Ortsteil",icon:"🏛️",lat:51.1625,lng:13.4775,desc:"Historischer Stadtkern - lege ortsteile/altstadt.md an",text:"ALTSTADT\n\nLege eine Datei ortsteile/altstadt.md an, dann erscheint sie hier."}];
+    data=[{name:"Altstadt",kat:"Ortsteil",icon:"🏛️",lat:51.1625,lng:13.4775,desc:"Historischer Stadtkern",text:"ALTSTADT"}];
   }
   markers.forEach(m=>map.removeLayer(m)); markers=[];
   data.forEach((d,i)=>{if(!d.lat||isNaN(d.lat))return;let m=L.circleMarker([d.lat,d.lng],{radius:7,color:'#d9a441',fillColor:'#d9a441',fillOpacity:.9}).addTo(map);m.bindPopup(`<b>${d.name}</b><br>${d.desc}`);m.on('click',()=>openItem(i));markers.push(m)});
