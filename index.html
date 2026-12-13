@@ -1,156 +1,115 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kalender Meissen</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>meissen</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
-:root{--bg:#1e1c18;--card:#2a2824;--text:#f0ece1;--muted:#a8a29a;--border:#3a3732;--c-verein:#60a5fa;--c-spiele:#a78bfa;--c-markt:#fbbf24;--c-repair:#f87171;--c-andere:#34d399}
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--text);padding:0 16px 50px}
-header{position:sticky;top:0;z-index:999;background:var(--bg);max-width:900px;margin:0 auto 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 0 12px;border-bottom:1px solid var(--border);}
-h1{margin:0;font-size:24px} .sub{color:var(--muted);font-size:13px;margin-top:4px}
-a.btn{padding:10px 16px;border-radius:999px;background:#11110f;color:var(--text);border:1px solid var(--border);text-decoration:none;font-weight:900;font-size:13px}
-#filters{max-width:900px;margin:0 auto 12px;display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:62px;z-index:998;background:var(--bg);padding:8px 0}
-#filters button{padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:var(--card);cursor:pointer;font-size:13px;font-weight:700;color:var(--muted)}
-#filters button[data-cat="Verein"]{color:var(--c-verein)}
-#filters button[data-cat="Spieleabend"]{color:var(--c-spiele)}
-#filters button[data-cat="Markt"]{color:var(--c-markt)}
-#filters button[data-cat="RepairCafé"]{color:var(--c-repair)}
-#filters button[data-cat="Andere"]{color:var(--c-andere)}
-#filters button.active{color:#111 !important;background:var(--text) !important;border-color:var(--text) !important}
-#filters button[data-cat="Verein"].active{background:var(--c-verein) !important;color:#111 !important}
-#filters button[data-cat="Spieleabend"].active{background:var(--c-spiele) !important;color:#111 !important}
-#filters button[data-cat="Markt"].active{background:var(--c-markt) !important;color:#111 !important}
-#filters button[data-cat="RepairCafé"].active{background:var(--c-repair) !important;color:#111 !important}
-#filters button[data-cat="Andere"].active{background:var(--c-andere) !important;color:#111 !important}
-#mapWrap{max-width:900px;width:92%;margin:0 auto 16px;border-radius:16px;overflow:hidden;border:1px solid var(--border)}
-#map{height:280px;width:100%}
-@media(min-width:1000px){ #mapWrap{width:100%} #map{height:320px} }
-#calendar{max-width:900px;margin:0 auto;display:grid;gap:12px}
-.day{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px}
-.dayHeader{display:flex;justify-content:space-between;margin-bottom:10px}
-.dayDate{font-weight:900} .dayWeekday{color:var(--muted);font-size:12px}
-.event{border-left:4px solid var(--border);padding:8px 10px;margin:8px 0;background:#11110f;border-radius:10px;cursor:pointer}
-.event.cat-Verein{border-left-color:var(--c-verein);background:#60a5fa18}
-.event.cat-Spieleabend{border-left-color:var(--c-spiele);background:#a78bfa18}
-.event.cat-Markt{border-left-color:var(--c-markt);background:#fbbf2418}
-.event.cat-RepairCafé{border-left-color:var(--c-repair);background:#f8717118}
-.event.cat-RepairCafe{border-left-color:var(--c-repair);background:#f8717118}
-.event.cat-Andere{border-left-color:var(--c-andere);background:#34d39918}
-.eventTitle{font-weight:800;font-size:14px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.badge{font-size:10px;padding:3px 8px;border-radius:999px;font-weight:800}
-.badge.verein{background:var(--c-verein);color:#111} .badge.spiele{background:var(--c-spiele);color:#111}
-.badge.markt{background:var(--c-markt);color:#111} .badge.repair{background:var(--c-repair);color:#111} .badge.andere{background:var(--c-andere);color:#111}
-.badge.multiBadge{background:var(--text);color:#111}
-.eventMeta{font-size:12px;color:var(--muted);margin-top:2px}
-a.link{color:var(--text);text-decoration:underline;font-size:12px;font-weight:600}
-#forOthers{max-width:900px;width:92%;margin:28px auto 0;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px}
-@media(min-width:1000px){ #forOthers{width:100%} }
-#forOthers h2{margin:0 0 4px;font-size:18px} #forOthers p{color:var(--muted);font-size:13px;margin:0 0 16px}
-#forOthers label{font-size:11px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.6px;display:grid;gap:6px;margin-top:14px}
-#forOthers textarea{width:100%;background:#11110f;color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px;font-size:12px;font-family:monospace;min-height:90px}
-.previewBox{margin-top:8px;background:#11110f;border:1px solid var(--border);border-radius:10px;padding:10px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,Arial,sans-serif;background:#0a0a0a;color:#e8e8e8;padding:1.5rem 1rem}
+.wrap{max-width:900px;margin:0 auto}
+h1{font-size:2.6rem;text-align:center;color:#d9a441;letter-spacing:3px}
+.sub{text-align:center;opacity:.5;margin:.4rem 0 1.2rem}
+#map{height:360px;border-radius:14px;border:1px solid #2a2a2a;margin-bottom:1rem;overflow:hidden}
+input{width:100%;padding:14px;border-radius:12px;border:1px solid #2a2a2a;background:#161616;color:#fff;font-size:1rem;margin-bottom:1rem}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.2rem;justify-content:center}
+.tabs button{padding:8px 13px;border-radius:20px;border:1px solid #333;background:#161616;color:#e8e8e8;cursor:pointer;font-size:.9rem}
+.tabs button.active{background:#d9a441;color:#000;font-weight:800}
+.card{background:#161616;padding:1.1rem;border-radius:14px;margin-bottom:.8rem;border:1px solid #222;cursor:pointer;display:flex;gap:12px;align-items:flex-start}
+.card b{font-size:1.1rem}
+.card p{opacity:.6;font-size:.9rem;margin-top:3px}
+.icon{width:42px;height:42px;min-width:42px;border-radius:10px;background:#2a2110;color:#d9a441;display:flex;align-items:center;justify-content:center;font-size:1.3rem}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;padding:3px 9px;border-radius:20px;background:#2a2110;color:#d9a441;margin-top:7px}
+.detail{background:#161616;padding:1.2rem;border-radius:14px;border:1px solid #d9a441;margin-bottom:1rem;display:none;white-space:pre-wrap;line-height:1.6}
+.back{color:#d9a441;cursor:pointer;font-size:.9rem}
+.leaflet-popup-content-wrapper{background:#161616;color:#e8e8e8;border:1px solid #d9a441}
+.leaflet-popup-content b{color:#d9a441}
+.leaflet-popup-tip{background:#161616}
 </style>
 </head>
-<body>
-<header>
-  <div><h1>Meissen Kalender</h1><div class="sub">von mondstern</div></div>
-  <a class="btn" href="formular.html" target="_blank" rel="noopener">+ Event vorschlagen</a>
-</header>
-<div id="filters">
-  <button data-cat="all" class="active">Alle</button>
-  <button data-cat="Verein">Verein</button>
-  <button data-cat="Spieleabend">Spieleabend</button>
-  <button data-cat="Markt">Markt</button>
-  <button data-cat="RepairCafé">RepairCafé</button>
-  <button data-cat="Andere">Andere</button>
+<body><div class="wrap">
+<h1>MEISSEN</h1>
+<p class="sub">Alle Ortsteile. Alle Straßen. Alle Geschäfte. Alle Vereine. Alle Künstler. Alle Märkte. Wird erweitert...</p>
+<div id="map"></div>
+<input id="search" placeholder="🔍 Suchen... z.B. Altstadt, Markt, Verein, Künstler, Weinfest" oninput="render()">
+<div class="tabs">
+<button class="active" id="t-alle" onclick="setFilter('alle')">Alle</button>
+<button id="t-ortsteile" onclick="setFilter('Ortsteil')">Ortsteile</button>
+<button id="t-strassen" onclick="setFilter('Straße')">Straßen</button>
+<button id="t-geschaefte" onclick="setFilter('Geschäft')">Geschäfte</button>
+<button id="t-vereine" onclick="setFilter('Verein')">Vereine</button>
+<button id="t-kuenstler" onclick="setFilter('Künstler')">Künstler</button>
+<button id="t-sehens" onclick="setFilter('Sehenswürdigkeit')">Sehenswürdigkeiten</button>
+<button id="t-veranst" onclick="setFilter('Veranstaltung')">Veranstaltungen</button>
+<button id="t-maerkte" onclick="setFilter('Markt')">Märkte</button>
 </div>
-<div id="mapWrap"><div id="map"></div></div>
-<div id="calendar">Lade events.json...</div>
-
-<div id="forOthers">
-  <h2>Meißen Kalender für Andere Webseiten</h2>
-  <p>Sticky Header + Badge grau Meissen / grün Kalender</p>
-  <label>Vorschau<div class="previewBox" id="badgePreview"></div></label>
-  <label>1. Shields.io Badge URL<textarea id="shieldsCode" readonly></textarea></label>
-  <label>2. HTML Link<textarea id="htmlCode" readonly></textarea></label>
-  <label>3. Markdown Link<textarea id="mdCode" readonly></textarea></label>
+<div id="detail" class="detail"></div>
+<div id="list"></div>
+<p style="text-align:center;opacity:.3;margin-top:2rem;font-size:.85rem">meissen • Karte © OpenStreetMap Mitwirkende • Mitmachen: CONTRIBUTING.md lesen</p>
 </div>
-
 <script>
-let allEvents=[]; let activeCat='all'; let map; let markers=[];
-function normCat(c){ if(!c) return 'Andere'; c=c.trim(); const low=c.toLowerCase(); if(low.includes('repair')) return 'RepairCafé'; if(low==='verein') return 'Verein'; if(low==='spieleabend') return 'Spieleabend'; if(low==='markt') return 'Markt'; return c; }
-function parseLocal(s){ if(!s) return null; const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
-function toLocalStr(dt){ const y=dt.getFullYear(); const m=String(dt.getMonth()+1).padStart(2,'0'); const d=String(dt.getDate()).padStart(2,'0'); return `${y}-${m}-${d}`; }
-function isOnDay(ev, dayStr){ const s=ev.startDate||ev.date; const e=ev.endDate||ev.dateTo||ev.date; if(!s) return false; return dayStr>=s && dayStr<=e; }
-function formatLabel(ev){ const e=ev.endDate||ev.dateTo; if(e&&e!==ev.date) return `${ev.date} → ${e}`; return ev.date||ev.startDate; }
-function isMulti(ev){ const e=ev.endDate||ev.dateTo; return e&&e!==ev.date; }
-const catClass=c=>{ c=normCat(c); if(c==='Verein') return 'Verein'; if(c==='Spieleabend') return 'Spieleabend'; if(c==='Markt') return 'Markt'; if(c==='RepairCafé') return 'RepairCafé'; return 'Andere'; };
-const badgeClass=c=>{ c=normCat(c); if(c==='Verein') return 'verein'; if(c==='Spieleabend') return 'spiele'; if(c==='Markt') return 'markt'; if(c==='RepairCafé') return 'repair'; return 'andere'; };
-const catColor=c=>{ c=normCat(c); if(c==='Verein') return '#60a5fa'; if(c==='Spieleabend') return '#a78bfa'; if(c==='Markt') return '#fbbf24'; if(c==='RepairCafé') return '#f87171'; return '#34d399'; };
-function initMap(){ try{ map=L.map('map').setView([51.163,13.47],13); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OSM'}).addTo(map); }catch(e){} }
-function updateMap(){
-  if(!map) return;
-  markers.forEach(m=>{ try{map.removeLayer(m)}catch(e){} }); markers=[];
-  allEvents.filter(e=>activeCat==='all'||normCat(e.cat)===activeCat).filter(e=>e.lat&&e.lon).forEach(ev=>{
-    try{
-      const m=L.circleMarker([ev.lat,ev.lon],{radius:9,color:catColor(ev.cat),fillColor:catColor(ev.cat),fillOpacity:.9,weight:2}).addTo(map);
-      m.bindPopup(`<b>${ev.title}</b><br>${formatLabel(ev)} ${ev.time||''}<br>${ev.place||''}`);
-      markers.push(m);
-    }catch(e){}
-  });
-  if(markers.length){ try{ map.fitBounds(L.featureGroup(markers).getBounds().pad(0.3)); }catch(e){} }
-}
-async function load(){ initMap(); try{ const r=await fetch('events.json?'+Date.now()); allEvents=await r.json(); allEvents.forEach(ev=>ev.cat=normCat(ev.cat)); }catch(e){ document.getElementById('calendar').textContent='events.json fehlt: '+e; return; } render(); }
-
-function render(){
-  const cal=document.getElementById('calendar'); cal.innerHTML='';
-  const allFiltered = allEvents.filter(e=>activeCat==='all'||normCat(e.cat)===activeCat);
-  const daysSet=new Set();
-  allFiltered.forEach(ev=>{
-    const s=ev.startDate||ev.date; const e=ev.endDate||ev.dateTo||ev.date;
-    if(!s) return;
-    let d=parseLocal(s); let endD=parseLocal(e||s);
-    if(!d||!endD) return;
-    for(let cur=new Date(d); cur<=endD; cur.setDate(cur.getDate()+1)){
-      daysSet.add(toLocalStr(cur));
-      if(daysSet.size>150) break;
-    }
-  });
-  const days=[...daysSet].sort();
-  if(!days.length){ cal.innerHTML='<div style="color:var(--muted);text-align:center;padding:20px">Keine Events für diesen Filter</div>'; updateMap(); return; }
-  days.forEach(dayStr=>{
-    const evs=allFiltered.filter(e=>isOnDay(e,dayStr));
-    if(!evs.length) return;
-    const dayDiv=document.createElement('div'); dayDiv.className='day';
-    const d=parseLocal(dayStr);
-    dayDiv.innerHTML=`<div class="dayHeader"><div class="dayDate">${d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'})}</div><div class="dayWeekday">${d.toLocaleDateString('de-DE',{weekday:'long'})}</div></div>`;
-    evs.forEach(ev=>{
-      const cc=catClass(ev.cat); const bc=badgeClass(ev.cat);
-      const el=document.createElement('div'); el.className='event cat-'+cc;
-      el.innerHTML=`<div class="eventTitle">${ev.title} <span class="badge ${bc}">${ev.cat||'Andere'}</span> ${isMulti(ev)?`<span class="badge multiBadge">${formatLabel(ev)}</span>`:''}</div><div class="eventMeta">${ev.time||''} ${ev.place?'· '+ev.place:''}</div>${ev.link?`<a class="link" href="${ev.link}" target="_blank">${ev.link_label||'Mehr Infos →'}</a>`:''}`;
-      el.onclick=()=>{ if(ev.lat&&ev.lon&&map){ map.setView([ev.lat,ev.lon],15); window.scrollTo({top:document.getElementById('mapWrap').offsetTop-10,behavior:'smooth'}); } };
-      dayDiv.appendChild(el);
-    });
-    cal.appendChild(dayDiv);
-  });
-  updateMap();
-  const baseUrl = "https://mondlicht-und-sterne.github.io/meissen/";
-  const currentUrl = activeCat !== 'all' ? `${baseUrl}?cat=${activeCat}` : baseUrl;
-  const labelRaw = activeCat !== 'all' ? `Meissen ${activeCat} Kalender` : `Meissen Kalender`;
-  const badgeUrl = `https://img.shields.io/badge/Meissen-Kalender-2ea44f?style=for-the-badge&logo=calendar&logoColor=white`;
-  const shieldsMarkdown = `[![${labelRaw}](${badgeUrl})](${currentUrl})`;
-  const htmlLink = `<a href="${currentUrl}" target="_blank" rel="noopener">\n  <img src="${badgeUrl}" alt="${labelRaw}">\n</a>`;
-  const mdLink = `[${labelRaw}](${currentUrl})\n\n${shieldsMarkdown}`;
-  document.getElementById('badgePreview').innerHTML = `<a href="${currentUrl}" target="_blank"><img src="${badgeUrl}" alt="${labelRaw}"></a>`;
-  document.getElementById('shieldsCode').value = badgeUrl;
-  document.getElementById('htmlCode').value = htmlLink;
-  document.getElementById('mdCode').value = mdLink;
-}
-document.querySelectorAll('#filters button').forEach(b=>{ b.onclick=()=>{ document.querySelectorAll('#filters button').forEach(x=>x.classList.remove('active')); b.classList.add('active'); activeCat=b.dataset.cat; render(); }; });
-load();
-</script>
-</body>
-</html>
+let filter='alle';
+let data=[
+// ORTSTEILE - alle 31
+{name:"Altstadt",kat:"Ortsteil",icon:"🏛️",lat:51.1625,lng:13.4775,desc:"Historischer Stadtkern",text:"ALTSTADT\n\nKurz: Historischer Stadtkern von Meißen."},
+{name:"Bohnitzsch",kat:"Ortsteil",icon:"🏘️",lat:51.145,lng:13.455,desc:"Ortsteil im Westen",text:"BOHNITZSCH\n\nKurz: ..."},
+{name:"Cölln",kat:"Ortsteil",icon:"🏘️",lat:51.156,lng:13.489,desc:"Rechtselbischer Stadtteil",text:"CÖLLN\n\nKurz: Rechtselbischer Stadtteil."},
+{name:"Dobritz mit Buschbad",kat:"Ortsteil",icon:"🏊",lat:51.155,lng:13.44,desc:"Mit Buschbad",text:"DOBRITZ MIT BUSCHBAD\n\nKurz: ..."},
+{name:"Fischergasse",kat:"Ortsteil",icon:"🎣",lat:51.163,lng:13.482,desc:"Alte Fischersiedlung an der Elbe",text:"FISCHERGASSE\n\nKurz: ..."},
+{name:"Görnische Vorstadt",kat:"Ortsteil",icon:"🏘️",lat:51.158,lng:13.472,desc:"Vorstadt Richtung Görn",text:"GÖRNISCHE VORSTADT\n\nKurz: ..."},
+{name:"Hintermauer",kat:"Ortsteil",icon:"🏘️",lat:51.164,lng:13.48,desc:"Hinter der alten Stadtmauer",text:"HINTERMAUER\n\nKurz: ..."},
+{name:"Klostergasse",kat:"Ortsteil",icon:"🏘️",lat:51.163,lng:13.475,desc:"Gasse am Kloster",text:"KLOSTERGASSE\n\nKurz: ..."},
+{name:"Klostergut",kat:"Ortsteil",icon:"🏘️",lat:51.16,lng:13.47,desc:"Ehemaliges Klostergut",text:"KLOSTERGUT\n\nKurz: ..."},
+{name:"Klosterhäuser",kat:"Ortsteil",icon:"🏘️",lat:51.161,lng:13.472,desc:"Siedlung bei den Klosterhäusern",text:"KLOSTERHÄUSER\n\nKurz: ..."},
+{name:"Korbitz",kat:"Ortsteil",icon:"🏘️",lat:51.14,lng:13.47,desc:"Ortsteil im Süden",text:"KORBITZ\n\nKurz: ..."},
+{name:"Kynastsiedlung",kat:"Ortsteil",icon:"🏘️",lat:51.15,lng:13.48,desc:"Siedlung",text:"KYNASTSIEDLUNG\n\nKurz: ..."},
+{name:"Lercha",kat:"Ortsteil",icon:"🏘️",lat:51.17,lng:13.5,desc:"Ortsteil im Nordosten",text:"LERCHA\n\nKurz: ..."},
+{name:"Nassau",kat:"Ortsteil",icon:"🏘️",lat:51.17,lng:13.46,desc:"Ortsteil",text:"NASSAU\n\nKurz: ..."},
+{name:"Neudörfchen",kat:"Ortsteil",icon:"🏘️",lat:51.152,lng:13.49,desc:"Kleines Dorf",text:"NEUDÖRFCHEN\n\nKurz: ..."},
+{name:"Niederfähre",kat:"Ortsteil",icon:"⛴️",lat:51.165,lng:13.49,desc:"An der Fähre",text:"NIEDERFÄHRE\n\nKurz: ..."},
+{name:"Niedermeisa",kat:"Ortsteil",icon:"🏘️",lat:51.165,lng:13.47,desc:"Unterer Teil von Meisa",text:"NIEDERMEISA\n\nKurz: ..."},
+{name:"Niederspaar",kat:"Ortsteil",icon:"🍇",lat:51.17,lng:13.485,desc:"Weinberge in Spaargebirge",text:"NIEDERSPAAR\n\nKurz: ..."},
+{name:"Obermeisa",kat:"Ortsteil",icon:"🏘️",lat:51.168,lng:13.468,desc:"Oberer Teil von Meisa",text:"OBERMEISA\n\nKurz: ..."},
+{name:"Oberspaar",kat:"Ortsteil",icon:"🍇",lat:51.175,lng:13.485,desc:"Weinberge oben",text:"OBERSPAAR\n\nKurz: ..."},
+{name:"Proschwitz",kat:"Ortsteil",icon:"🍷",lat:51.18,lng:13.47,desc:"Weingut Proschwitz",text:"PROSCHWITZ\n\nKurz: ..."},
+{name:"Questenberg",kat:"Ortsteil",icon:"🏘️",lat:51.158,lng:13.48,desc:"Am Questenberg",text:"QUESTENBERG\n\nKurz: ..."},
+{name:"Rauenthal",kat:"Ortsteil",icon:"🏘️",lat:51.15,lng:13.465,desc:"Ortsteil",text:"RAUENTHAL\n\nKurz: ..."},
+{name:"Rottewitz",kat:"Ortsteil",icon:"🏘️",lat:51.135,lng:13.48,desc:"Ortsteil im Süden",text:"ROTTEWITZ\n\nKurz: ..."},
+{name:"Siebeneichen",kat:"Ortsteil",icon:"🌳",lat:51.16,lng:13.495,desc:"Schloss Siebeneichen",text:"SIEBENEICHEN\n\nKurz: ..."},
+{name:"Triebischtal",kat:"Ortsteil",icon:"🌿",lat:51.158,lng:13.465,desc:"Talort entlang der Triebisch",text:"TRIEBISCHTAL\n\nKurz: ..."},
+{name:"Triebischvorstadt",kat:"Ortsteil",icon:"🏘️",lat:51.16,lng:13.47,desc:"Vorstadt an der Triebisch",text:"TRIEBISCHVORSTADT\n\nKurz: ..."},
+{name:"Vorbrücke",kat:"Ortsteil",icon:"🌉",lat:51.164,lng:13.485,desc:"Vor der Brücke",text:"VORBRÜCKE\n\nKurz: ..."},
+{name:"Winkwitz",kat:"Ortsteil",icon:"🏘️",lat:51.17,lng:13.5,desc:"Ortsteil",text:"WINKWITZ\n\nKurz: ..."},
+{name:"Zaschendorf",kat:"Ortsteil",icon:"🏘️",lat:51.16,lng:13.505,desc:"Ortsteil",text:"ZASCHENDORF\n\nKurz: ..."},
+{name:"Zscheila",kat:"Ortsteil",icon:"🍇",lat:51.175,lng:13.495,desc:"Ortsteil mit Weinbergen",text:"ZSCHEILA\n\nKurz: ..."},
+// STRASSEN
+{name:"Markt",kat:"Straße",icon:"🛣️",lat:51.1628,lng:13.4785,desc:"Zentraler Platz in der Altstadt",text:"MARKT\n\nOrtsteil: Altstadt"},
+{name:"Burgstraße",kat:"Straße",icon:"🛣️",lat:51.164,lng:13.477,desc:"Weg hoch zur Albrechtsburg",text:"BURGSTRASSE\n\nOrtsteil: Altstadt"},
+// GESCHÄFTE
+{name:"Bäckerei Beispiel",kat:"Geschäft",icon:"🥐",lat:51.1629,lng:13.4788,desc:"Bäcker in der Altstadt",text:"BÄCKEREI BEISPIEL\n\nStraße: Markt\nOrtsteil: Altstadt"},
+// VEREINE
+{name:"Feuerwehr Meißen",kat:"Verein",icon:"🚒",lat:51.16,lng:13.47,desc:"Freiwillige Feuerwehr",text:"FEUERWEHR MEISSEN\n\nOrtsteil: Altstadt\n\nKurz: Freiwillige Feuerwehr Meißen."},
+{name:"Sportverein Beispiel",kat:"Verein",icon:"⚽",lat:51.155,lng:13.48,desc:"Sportverein in Meißen",text:"SPORTVEREIN BEISPIEL\n\nKurz: ..."},
+// KÜNSTLER
+{name:"Max Beispiel",kat:"Künstler",icon:"🎨",lat:51.156,lng:13.489,desc:"Maler aus Cölln",text:"MAX BEISPIEL\n\nOrtsteil: Cölln\n\nKurz: Maler aus Meißen."},
+// SEHENSWÜRDIGKEITEN
+{name:"Albrechtsburg",kat:"Sehenswürdigkeit",icon:"🏰",lat:51.166,lng:13.477,desc:"Schloss über Meißen",text:"ALBRECHTSBURG\n\nOrtsteil: Altstadt"},
+{name:"Dom zu Meißen",kat:"Sehenswürdigkeit",icon:"⛪",lat:51.1665,lng:13.478,desc:"Gotischer Dom",text:"DOM\n\nOrtsteil: Altstadt"},
+{name:"Porzellan-Manufaktur",kat:"Sehenswürdigkeit",icon:"🏺",lat:51.155,lng:13.46,desc:"Erste Porzellan-Manufaktur Europas",text:"PORZELLAN-MANUFAKTUR\n\nOrtsteil: Triebischtal"},
+// VERANSTALTUNGEN
+{name:"Weinfest",kat:"Veranstaltung",icon:"🍷",lat:51.1628,lng:13.4785,desc:"Jedes Jahr im September",text:"WEINFEST\n\nWann: September\nWo: Altstadt"},
+// MÄRKTE
+{name:"Wochenmarkt",kat:"Markt",icon:"🧺",lat:51.1628,lng:13.4785,desc:"Jede Woche auf dem Markt",text:"WOCHENMARKT\n\nWann: Wöchentlich\nWo: Markt, Altstadt"},
+{name:"Weihnachtsmarkt",kat:"Markt",icon:"🎄",lat:51.1628,lng:13.4785,desc:"Dezember in der Altstadt",text:"WEIHNACHTSMARKT\n\nWann: Dezember\nWo: Markt, Altstadt"},
+{name:"Töpfermarkt",kat:"Markt",icon:"🏺",lat:51.1628,lng:13.4785,desc:"Jedes Jahr im Mai",text:"TÖPFERMARKT\n\nWann: Mai\nWo: Markt, Altstadt"},
+];
+let map=L.map('map').setView([51.162,13.477],13);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap Mitwirkende © CARTO',maxZoom:19}).addTo(map);
+data.forEach((d,i)=>{if(!d.lat)return;let m=L.circleMarker([d.lat,d.lng],{radius:7,color:'#d9a441',fillColor:'#d9a441',fillOpacity:.9}).addTo(map);m.bindPopup(`<b>${d.name}</b><br>${d.desc}`);m.on('click',()=>openItem(i))});
+function setFilter(f){filter=f;document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));let m={'alle':'t-alle','Ortsteil':'t-ortsteile','Straße':'t-strassen','Geschäft':'t-geschaefte','Verein':'t-vereine','Künstler':'t-kuenstler','Sehenswürdigkeit':'t-sehens','Veranstaltung':'t-veranst','Markt':'t-maerkte'};document.getElementById(m[f]).classList.add('active');document.getElementById('detail').style.display='none';render()}
+function openItem(i){let d=document.getElementById('detail');d.style.display='block';d.innerHTML='<span class="back" onclick="document.getElementById(\'detail\').style.display=\'none\'">← Zurück</span>\n\n'+data[i].text;if(data[i].lat)map.setView([data[i].lat,data[i].lng],15);window.scrollTo({top:0,behavior:'smooth'})}
+function render(){let q=(document.getElementById('search').value||'').toLowerCase();let list=document.getElementById('list');let shown=data.filter(d=>(filter==='alle'||d.kat===filter)&&(d.name.toLowerCase().includes(q)||d.desc.toLowerCase().includes(q)));if(shown.length===0){list.innerHTML='<p style="text-align:center;opacity:.4;padding:2rem">Nichts gefunden. Leg es als .md Datei an!</p>';return}list.innerHTML=shown.map(d=>{let idx=data.indexOf(d);return `<div class="card" onclick="openItem(${idx})"><div class="icon">${d.icon}</div><div><b>${d.name}</b><p>${d.desc}</p><span class="badge">${d.kat}</span></div></div>`}).join('')}
+render();
+</script></body></html>
