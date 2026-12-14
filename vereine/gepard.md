@@ -2,8 +2,8 @@
 name: GEPARD e.V.
 kat: Verein
 icon: 🐆
-lat: 51.1612
-lng: 13.4714
+lat: 51.161324
+lng: 13.471705
 ortsteil: Altstadt
 strasse: Neugasse 5
 desc: Für ein friedliches und respektvolles Miteinander in Meißen
